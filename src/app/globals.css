@@ -1,26 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,300;0,400;0,600;0,700;0,900;1,300;1,400;1,600;1,700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400;1,500;1,700;1,800&display=swap');
 @import "tailwindcss";
 
+/* ============================
+   DESIGN TOKENS & CSS VARIABLES
+   FORMULA 1 TELEMETRY UI
+   
+   These are OUTSIDE @layer so they
+   override Tailwind's layered preflight.
+   ============================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Healthy Mode - Tech Blue / Matte Data */
+  --bg-primary: #101010;
+  --bg-secondary: #141414;
+  
+  --bg-card: #181818;
+  --bg-card-hover: #1c1c1c;
+  --bg-sidebar: #141414;
+  --bg-sidebar-hover: #1c1c1c;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-muted: #525252;
+  --text-inverse: #000000;
+
+  --accent-primary: #00E5FF;
+  --accent-secondary: #00b3cc;
+  --accent-gradient: linear-gradient(90deg, #101010 0%, #00E5FF 100%);
+  --accent-glow: 0 0 10px rgba(0, 229, 255, 0.4);
+
+  --success: #00E5FF;
+  --warning: #ffb800;
+  --danger: #FF1801;
+
+  --income-color: #00E5FF;
+  --expense-color: #FF1801;
+
+  --border-color: #262626;
+  --border-highlight: #404040;
+  
+  --border-radius-sm: 0px;
+  --border-radius: 0px;
+  --border-radius-lg: 0px;
+  --border-radius-full: 0px;
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glass: none;
+
+  --font-heading: 'Titillium Web', sans-serif;
+  --font-body: 'Titillium Web', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --transition-fast: 0s;
+  --transition-normal: 0.1s linear;
+  --transition-slow: 0.2s linear;
+
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root.crisis {
+  --bg-primary: #140000;
+  --bg-secondary: #240000;
+  --bg-card: #1f0000;
+  --bg-card-hover: #2e0000;
+  --bg-sidebar: #140000;
+  --bg-sidebar-hover: #220000;
+  --text-primary: #ffffff;
+  --text-secondary: #ff6666;
+  --text-muted: #990000;
+  --accent-primary: #FF1801;
+  --accent-secondary: #ff3333;
+  --accent-gradient: linear-gradient(90deg, #FF1801 0%, #ff3333 100%);
+  --accent-glow: 0 0 15px rgba(255, 24, 1, 0.6);
+  --income-color: #ff6666;
+  --expense-color: #FF1801;
+  --border-color: #4d0000;
+  --border-highlight: #FF1801;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================
+   GLOBAL BASE STYLES
+   Unlayered = beats all @layer rules
+   ============================ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #101010 !important;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Titillium Web', sans-serif !important;
+  background-color: #101010 !important;
+  color: #ffffff !important;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Titillium Web', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* ============================
+   TECHNICAL GRID BACKGROUND
+   ============================ */
+
+.ambient-background {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #101010;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Cinematic Grain Overlay */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* ============================
+   F1 TELEMETRY UTILITIES
+   ============================ */
+
+.f1-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.f1-panel:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-highlight);
+}
+
+.f1-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0;
+}
+
+/* ============================
+   ANIMATION & EFFECTS
+   ============================ */
+
+.animate-slide-up {
+  animation: slideUpSpring 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+}
+
+@keyframes slideUpSpring {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fluid-link {
+  position: relative;
+  display: inline-block;
+  color: var(--text-secondary);
+}
+.fluid-link:hover {
+  color: var(--text-primary);
+}
+
+/* ============================
+   SCROLLBAR
+   ============================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.health, .crisis {
+  transition: all 1s ease-in-out !important;
 }
